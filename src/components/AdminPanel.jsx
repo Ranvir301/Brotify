@@ -1,246 +1,191 @@
 import React, { useState } from 'react';
+import { useCatalog } from '../context/CatalogContext';
+import { useToast } from '../context/ToastContext';
+import { searchTracks } from '../services/spotify';
+import ConfirmModal from './ConfirmModal';
 
-export default function AdminPanel({ songs, addSong, deleteSong }) {
-  const [title, setTitle] = useState('');
-  const [artist, setArtist] = useState('');
-  const [coverUrl, setCoverUrl] = useState('');
-  const [audioUrl, setAudioUrl] = useState('');
+export default function AdminPanel() {
+  const { songs, addSong, deleteSong } = useCatalog();
+  const { showToast } = useToast();
+
+  const [query, setQuery] = useState('');
   const [genre, setGenre] = useState('Punjabi');
-  const [duration, setDuration] = useState('240');
+  const [results, setResults] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [pendingDelete, setPendingDelete] = useState(null); // song waiting for delete confirmation
 
-  const [message, setMessage] = useState({ text: '', type: '' });
-
-  const demoCatalog = [
-    {
-      title: "Brown Munde",
-      artist: "AP Dhillon",
-      audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
-      coverUrl: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=300&auto=format&fit=crop&q=60",
-      genre: "Punjabi",
-      duration: "302"
-    },
-    {
-      title: "Midnight Drive Lofi",
-      artist: "Lofi Beats Collective",
-      audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
-      coverUrl: "https://images.unsplash.com/photo-1498038432885-c6f3f1b912ee?w=300&auto=format&fit=crop&q=60",
-      genre: "Lofi",
-      duration: "344"
-    },
-    {
-      title: "Tears in Rain",
-      artist: "Sad Symphony",
-      audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3",
-      coverUrl: "https://images.unsplash.com/photo-1507838153414-b4b713384a76?w=300&auto=format&fit=crop&q=60",
-      genre: "Sad Song",
-      duration: "382"
-    },
-    {
-      title: "Still Dre Remix",
-      artist: "Hip Hop Beats",
-      audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
-      coverUrl: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=300&auto=format&fit=crop&q=60",
-      genre: "Hip Hop",
-      duration: "425"
-    }
-  ];
-
-  const handleFillDemoData = () => {
-    const randomTrack = demoCatalog[Math.floor(Math.random() * demoCatalog.length)];
-    setTitle(randomTrack.title);
-    setArtist(randomTrack.artist);
-    setAudioUrl(randomTrack.audioUrl);
-    setCoverUrl(randomTrack.coverUrl);
-    setGenre(randomTrack.genre);
-    setDuration(randomTrack.duration);
-  };
-
-  const handleSubmit = (e) => {
+  // Search Spotify (with simple validation)
+  const handleSearch = async (e) => {
     e.preventDefault();
+    const text = query.trim();
 
-    if (!title || !artist || !coverUrl || !audioUrl) {
-      setMessage({ text: 'Please fill in all fields!', type: 'error' });
+    if (text.length < 2) {
+      setFormError('Type at least 2 characters to search.');
       return;
     }
 
-    addSong({
-      title: title.trim(),
-      artist: artist.trim(),
-      coverUrl: coverUrl.trim(),
-      audioUrl: audioUrl.trim(),
-      genre,
-      duration: parseInt(duration) || 240,
-    });
-
-    setMessage({ text: `Successfully uploaded "${title}" to Brotify!`, type: 'success' });
-
-    setTitle('');
-    setArtist('');
-    setCoverUrl('');
-    setAudioUrl('');
-    setDuration('240');
-
-    setTimeout(() => setMessage({ text: '', type: '' }), 3000);
+    setFormError('');
+    setLoading(true);
+    try {
+      setResults(await searchTracks(text));
+    } catch (err) {
+      setFormError(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleDelete = (songId, songTitle) => {
-    if (window.confirm(`Permanently delete "${songTitle}"?`)) {
-      deleteSong(songId);
-      setMessage({ text: `Deleted "${songTitle}" from database.`, type: 'success' });
-      setTimeout(() => setMessage({ text: '', type: '' }), 3000);
+  const handleAdd = (track) => {
+    if (songs.some((s) => s.id === track.id)) {
+      showToast(`"${track.title}" is already in the catalog.`, 'error');
+      return;
     }
+    addSong({ ...track, genre });
+    showToast(`Added "${track.title}" to Brotify!`);
+  };
+
+  const confirmDelete = () => {
+    deleteSong(pendingDelete.id);
+    showToast(`Removed "${pendingDelete.title}" from the catalog.`);
+    setPendingDelete(null);
   };
 
   return (
     <div style={containerStyle} className="animate-fade-in">
       <div style={headerSectionStyle}>
         <h1 style={titleStyle}>Admin Console</h1>
-        <p style={subtitleStyle}>Manage catalog tracks, categories, and music metadata.</p>
+        <p style={subtitleStyle}>Pick Spotify tracks and choose which ones Brotify recommends.</p>
       </div>
-
-      {message.text && (
-        <div style={alertStyle(message.type)}>
-          {message.text}
-        </div>
-      )}
 
       <div style={contentGridStyle}>
 
         <div style={formSectionStyle}>
           <div style={formHeaderStyle}>
-            <h2 style={sectionTitleStyle}>Upload New Track</h2>
-            <button
-              type="button"
-              onClick={handleFillDemoData}
-              style={demoBtnStyle}
-              title="Populates form with Punjabi, Lofi, Sad or Hip Hop demo data"
-            >
-              Fill Demo Data
-            </button>
+            <h2 style={sectionTitleStyle}>Add Track from Spotify</h2>
           </div>
 
-          <form onSubmit={handleSubmit} style={formStyle}>
+          <form onSubmit={handleSearch} style={formStyle}>
             <div style={inputGroupStyle}>
-              <label style={labelStyle}>Song Title</label>
+              <label style={labelStyle}>Search Spotify</label>
               <input
                 type="text"
                 placeholder="e.g. Brown Munde"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
                 style={inputStyle}
               />
             </div>
 
             <div style={inputGroupStyle}>
-              <label style={labelStyle}>Artist Name</label>
-              <input
-                type="text"
-                placeholder="e.g. AP Dhillon"
-                value={artist}
-                onChange={(e) => setArtist(e.target.value)}
-                style={inputStyle}
-              />
+              <label style={labelStyle}>Genre label</label>
+              <select
+                value={genre}
+                onChange={(e) => setGenre(e.target.value)}
+                style={selectStyle}
+              >
+                <option value="Punjabi">Punjabi</option>
+                <option value="Hip Hop">Hip Hop</option>
+                <option value="Lofi">Lofi</option>
+                <option value="Sad Song">Sad Song</option>
+                <option value="Pop">Pop</option>
+                <option value="Rock">Rock</option>
+              </select>
             </div>
 
-            <div style={rowInputGridStyle}>
-              <div style={inputGroupStyle}>
-                <label style={labelStyle}>Genre</label>
-                <select
-                  value={genre}
-                  onChange={(e) => setGenre(e.target.value)}
-                  style={selectStyle}
-                >
-                  <option value="Punjabi">Punjabi</option>
-                  <option value="Hip Hop">Hip Hop</option>
-                  <option value="Lofi">Lofi</option>
-                  <option value="Sad Song">Sad Song</option>
-                  <option value="Pop">Pop</option>
-                  <option value="Rock">Rock</option>
-                </select>
-              </div>
-
-              <div style={inputGroupStyle}>
-                <label style={labelStyle}>Duration (sec)</label>
-                <input
-                  type="number"
-                  value={duration}
-                  onChange={(e) => setDuration(e.target.value)}
-                  style={inputStyle}
-                />
-              </div>
-            </div>
-
-            <div style={inputGroupStyle}>
-              <label style={labelStyle}>Cover Image URL</label>
-              <input
-                type="text"
-                placeholder="e.g. https://images.unsplash.com/..."
-                value={coverUrl}
-                onChange={(e) => setCoverUrl(e.target.value)}
-                style={inputStyle}
-              />
-            </div>
-
-            <div style={inputGroupStyle}>
-              <label style={labelStyle}>Audio Stream (MP3 URL)</label>
-              <input
-                type="text"
-                placeholder="e.g. https://www.soundhelix.com/examples/mp3/..."
-                value={audioUrl}
-                onChange={(e) => setAudioUrl(e.target.value)}
-                style={inputStyle}
-              />
-            </div>
+            {formError && <div style={fieldErrorStyle}>{formError}</div>}
 
             <button type="submit" style={submitBtnStyle} className="transition-all">
-              Add Track to Library
+              {loading ? 'Searching...' : 'Search'}
             </button>
           </form>
+
+          {results.length > 0 && (
+            <div style={resultsListStyle}>
+              {results.map((track) => {
+                const alreadyAdded = songs.some((s) => s.id === track.id);
+                return (
+                  <div key={track.id} style={resultRowStyle}>
+                    <div style={resultInfoStyle}>
+                      <img src={track.coverUrl} alt={track.title} style={trackThumbStyle} />
+                      <div style={trackTextWrapperStyle}>
+                        <div style={resultTextStyle(trackNameStyle)}>{track.title}</div>
+                        <div style={resultTextStyle(trackArtistStyle)}>{track.artist}</div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      style={demoBtnStyle}
+                      disabled={alreadyAdded}
+                      onClick={() => handleAdd(track)}
+                    >
+                      {alreadyAdded ? 'Added' : 'Add'}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         <div style={listSectionStyle}>
           <h2 style={sectionTitleStyle}>Catalog Library ({songs.length} songs)</h2>
-          <div style={tableWrapperStyle}>
-            <table style={tableStyle}>
-              <thead>
-                <tr style={tableHeadStyle}>
-                  <th style={thStyle}>Track</th>
-                  <th style={thStyle}>Genre</th>
-                  <th style={thStyle}>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {songs.map((song) => (
-                  <tr key={song.id} style={trStyle}>
-                    <td style={tdStyle}>
-                      <div style={trackCellInfoStyle}>
-                        <img src={song.coverUrl} alt={song.title} style={trackThumbStyle} />
-                        <div style={trackTextWrapperStyle}>
-                          <div style={trackNameStyle}>{song.title}</div>
-                          <div style={trackArtistStyle}>{song.artist}</div>
-                        </div>
-                      </div>
-                    </td>
-                    <td style={tdStyle}>
-                      <span style={genreBadgeStyle}>{song.genre}</span>
-                    </td>
-                    <td style={tdStyle}>
-                      <button
-                        style={deleteBtnStyle}
-                        onClick={() => handleDelete(song.id, song.title)}
-                        title="Delete track"
-                      >
-                        Delete
-                      </button>
-                    </td>
+
+          {songs.length === 0 ? (
+            <p style={emptyTextStyle}>No songs yet. Search Spotify and add some tracks.</p>
+          ) : (
+            <div style={tableWrapperStyle}>
+              <table style={tableStyle}>
+                <thead>
+                  <tr style={tableHeadStyle}>
+                    <th style={thStyle}>Track</th>
+                    <th style={thStyle}>Genre</th>
+                    <th style={thStyle}>Action</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {songs.map((song) => (
+                    <tr key={song.id} style={trStyle}>
+                      <td style={tdStyle}>
+                        <div style={trackCellInfoStyle}>
+                          <img src={song.coverUrl} alt={song.title} style={trackThumbStyle} />
+                          <div style={trackTextWrapperStyle}>
+                            <div style={trackNameStyle}>{song.title}</div>
+                            <div style={trackArtistStyle}>{song.artist}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td style={tdStyle}>
+                        <span style={genreBadgeStyle}>{song.genre}</span>
+                      </td>
+                      <td style={tdStyle}>
+                        <button
+                          style={deleteBtnStyle}
+                          onClick={() => setPendingDelete(song)}
+                          title="Remove track"
+                        >
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
 
       </div>
+
+      {pendingDelete && (
+        <ConfirmModal
+          title="Remove this track?"
+          message={`"${pendingDelete.title}" will be removed from the Brotify catalog.`}
+          confirmLabel="Delete"
+          onConfirm={confirmDelete}
+          onCancel={() => setPendingDelete(null)}
+        />
+      )}
     </div>
   );
 }
@@ -267,17 +212,6 @@ const subtitleStyle = {
   color: '#9FB3CE',
   marginTop: '8px',
 };
-
-const alertStyle = (type) => ({
-  padding: '12px 16px',
-  borderRadius: '12px',
-  marginBottom: '20px',
-  fontSize: '0.85rem',
-  fontWeight: '600',
-  backgroundColor: type === 'error' ? 'rgba(255, 77, 77, 0.12)' : 'rgba(244, 163, 64, 0.12)',
-  border: `1px solid ${type === 'error' ? '#ff4d4d' : '#F4A340'}`,
-  color: type === 'error' ? '#ff9999' : '#F4A340',
-});
 
 const contentGridStyle = {
   display: 'grid',
@@ -353,12 +287,6 @@ const inputStyle = {
 const selectStyle = {
   ...inputStyle,
   cursor: 'pointer',
-};
-
-const rowInputGridStyle = {
-  display: 'grid',
-  gridTemplateColumns: '1fr 1fr',
-  gap: '12px',
 };
 
 const submitBtnStyle = {
@@ -461,4 +389,48 @@ const deleteBtnStyle = {
   fontSize: '0.72rem',
   fontWeight: '700',
   cursor: 'pointer',
+};
+
+const fieldErrorStyle = {
+  color: '#ff9999',
+  fontSize: '0.78rem',
+  fontWeight: '600',
+  textAlign: 'left',
+};
+
+const resultsListStyle = {
+  marginTop: '20px',
+  display: 'flex',
+  flexDirection: 'column',
+};
+
+const resultRowStyle = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: '8px',
+  padding: '8px 0',
+  borderBottom: '1px solid #2A4166',
+};
+
+const resultInfoStyle = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: '10px',
+  overflow: 'hidden',
+  flex: 1,
+};
+
+const resultTextStyle = (base) => ({
+  ...base,
+  whiteSpace: 'nowrap',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+});
+
+const emptyTextStyle = {
+  color: '#9FB3CE',
+  fontSize: '0.9rem',
+  padding: '32px 0',
+  textAlign: 'center',
 };
