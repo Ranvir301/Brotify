@@ -1,34 +1,25 @@
 import React, { useState } from 'react';
+import { Navigate } from 'react-router-dom';
 import logoIcon from '../assets/icons/logo.svg';
+import { useAuth } from '../context/AuthContext';
 
-export default function AuthPage({ login, signup }) {
-  const [isLogin, setIsLogin] = useState(true);
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+export default function AuthPage() {
+  const { user, login } = useAuth();
   const [errorMessage, setErrorMessage] = useState('');
 
-  const handleFormSubmit = (e) => {
-    e.preventDefault();
+  if (user) return <Navigate to="/" replace />;
+
+  const handleLogin = () => {
     setErrorMessage('');
 
-    if (!username.trim() || !password.trim()) {
-      setErrorMessage('Please fill in all fields!');
-      return;
-    }
-
-    const res = isLogin ? login(username, password) : signup(username, password);
-    if (!res.success) {
-      setErrorMessage(res.message);
-    }
+    login()
+      .then(() => {
+        
+      })
+      .catch((err) => {
+        setErrorMessage(err.message);
+      });
   };
-
-  const toggleForm = () => {
-    setIsLogin(!isLogin);
-    setUsername('');
-    setPassword('');
-    setErrorMessage('');
-  };
-
   return (
     <div style={containerStyle}>
       <div style={cardStyle} className="glass-card animate-fade-in">
@@ -38,7 +29,7 @@ export default function AuthPage({ login, signup }) {
           <span style={logoTextStyle}>Brotify</span>
         </div>
 
-        <h2 style={titleStyle}>{isLogin ? 'Log in to continue' : 'Sign up for free'}</h2>
+        <h2 style={titleStyle}>Log in to continue</h2>
 
         {errorMessage && (
           <div style={errorBannerStyle}>
@@ -46,52 +37,25 @@ export default function AuthPage({ login, signup }) {
           </div>
         )}
 
-        <form onSubmit={handleFormSubmit} style={formStyle}>
-          <div style={inputGroupStyle}>
-            <label style={labelStyle}>Username</label>
-            <input
-              type="text"
-              placeholder="Enter username"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              style={inputStyle}
-            />
-          </div>
-
-          <div style={inputGroupStyle}>
-            <label style={labelStyle}>Password</label>
-            <input
-              type="password"
-              placeholder="Enter password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              style={inputStyle}
-            />
-          </div>
-
-          <button type="submit" style={submitBtnStyle} className="transition-all">
-            {isLogin ? 'Log In' : 'Sign Up'}
-          </button>
-        </form>
+        <button
+          onClick={handleLogin}
+          style={{ ...submitBtnStyle, width: '100%' }}
+          className="transition-all"
+        >
+          Continue with Spotify
+        </button>
 
         <div style={dividerStyle} />
 
-        <div style={footerStyle}>
-          <span>{isLogin ? "Don't have an account?" : "Already have an account?"}</span>
-          <button onClick={toggleForm} style={toggleBtnStyle} className="transition-all">
-            {isLogin ? 'Sign up for Brotify' : 'Log in here'}
-          </button>
-        </div>
-
         <div style={demoAccountPanelStyle}>
-          <div style={demoHeaderStyle}>Demo Credentials</div>
+          <div style={demoHeaderStyle}>Before you start</div>
           <div style={demoRowStyle}>
-            <span style={{fontWeight: '700'}}>Admin Login:</span>
-            <span style={{color: '#F4A340'}}>admin / admin123</span>
+            <span style={{fontWeight: '700'}}>Playback:</span>
+            <span style={{color: '#F4A340'}}>Spotify Premium required</span>
           </div>
           <div style={demoRowStyle}>
-            <span style={{fontWeight: '700'}}>User Signup:</span>
-            <span style={{color: '#9FB3CE'}}>Create any user account!</span>
+            <span style={{fontWeight: '700'}}>Admin Panel:</span>
+            <span style={{color: '#9FB3CE'}}>Only for approved Spotify IDs</span>
           </div>
         </div>
 
@@ -155,39 +119,6 @@ const errorBannerStyle = {
   textAlign: 'left',
 };
 
-const formStyle = {
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '16px',
-};
-
-const inputGroupStyle = {
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '6px',
-  textAlign: 'left',
-};
-
-const labelStyle = {
-  fontSize: '0.75rem',
-  fontWeight: '700',
-  color: '#9FB3CE',
-  textTransform: 'uppercase',
-  letterSpacing: '0.5px',
-};
-
-const inputStyle = {
-  backgroundColor: '#16294A',
-  border: '1px solid transparent',
-  borderRadius: '10px',
-  color: '#fff',
-  padding: '12px 14px',
-  fontSize: '0.85rem',
-  outline: 'none',
-  fontFamily: "'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif",
-  transition: 'border-color 0.2s',
-};
-
 const submitBtnStyle = {
   backgroundColor: '#F4A340',
   color: '#000',
@@ -204,25 +135,6 @@ const dividerStyle = {
   height: '1px',
   backgroundColor: '#2A4166',
   margin: '24px 0',
-};
-
-const footerStyle = {
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '8px',
-  fontSize: '0.85rem',
-  color: '#9FB3CE',
-};
-
-const toggleBtnStyle = {
-  background: 'none',
-  border: 'none',
-  color: '#fff',
-  textDecoration: 'underline',
-  cursor: 'pointer',
-  fontSize: '0.85rem',
-  fontWeight: '600',
-  padding: '4px',
 };
 
 const demoAccountPanelStyle = {
@@ -249,3 +161,12 @@ const demoRowStyle = {
   justifyContent: 'space-between',
   marginTop: '4px',
 };
+
+  
+          
+  
+
+
+
+
+
