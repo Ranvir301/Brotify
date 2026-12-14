@@ -4,46 +4,27 @@ import Sidebar from './Sidebar';
 import Header from './Header';
 import Player from './Player';
 
-
-export default function AppLayout({
-  currentUser,
-  likedSongIds,
-  searchQuery,
-  setSearchQuery,
-  logout,
-  audioState,
-  toggleLikeSong,
-}) {
+// No more props: Sidebar, Header and Player read what they need from Context
+export default function AppLayout() {
   return (
     <div style={appContainerStyle}>
       <div style={mainRowStyle}>
-        <Sidebar
-          currentUser={currentUser}
-          likedSongIds={likedSongIds}
-        />
+        <Sidebar />
 
         <div style={rightColumnStyle}>
-          <Header
-            currentUser={currentUser}
-            searchQuery={searchQuery}
-            setSearchQuery={setSearchQuery}
-            logout={logout}
-          />
+          <Header />
           <div style={pageContentStyle}>
             <Outlet />
           </div>
         </div>
       </div>
 
-      <Player
-        audioState={audioState}
-        likedSongIds={likedSongIds}
-        toggleLikeSong={toggleLikeSong}
-      />
+      <Player />
     </div>
   );
 }
 
+// Styling
 const appContainerStyle = {
   height: '100vh',
   width: '100vw',
