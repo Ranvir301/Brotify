@@ -2,7 +2,7 @@
 
 const CLIENT_ID = import.meta.env.VITE_SPOTIFY_CLIENT_ID;
 const REDIRECT_URI =
-  import.meta.env.VITE_SPOTIFY_REDIRECT_URI || 'http://127.0.0.1:5173/callback';
+  import.meta.env.VITE_SPOTIFY_REDIRECT_URI || 'https://brotify-three.vercel.app/callback';
 const SCOPES =
   'streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state';
 const TOKEN_URL = 'https://accounts.spotify.com/api/token';
