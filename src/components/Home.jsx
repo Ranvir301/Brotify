@@ -1,17 +1,42 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
 import SongCard from './SongCard';
 import playIcon from '../assets/icons/play.svg';
-import musicNoteIcon from '../assets/icons/music-note.svg';
+import { useCatalog } from '../context/CatalogContext';
+import { usePlayer } from '../context/PlayerContext';
+import { searchTracks } from '../services/spotify';
 
-export default function Home({
-  songs,
-  toggleLikeSong,
-  likedSongIds,
-  audioState,
-}) {
-  const navigate = useNavigate();
-  const { playSong } = audioState;
+const GENRE_TABS = ['Punjabi', 'Hip Hop', 'Lofi', 'Sad Song', 'Pop', 'Rock'];
+
+export default function Home() {
+  const { songs } = useCatalog(); // songs the admin picked
+  const { playSong } = usePlayer();
+
+  const [genre, setGenre] = useState(GENRE_TABS[0]);
+  const [discoverSongs, setDiscoverSongs] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  // load songs from Spotify whenever the selected genre tab changes
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setError('');
+
+    searchTracks(`${genre} songs`)
+      .then((tracks) => {
+        if (!cancelled) setDiscoverSongs(tracks);
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err.message);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [genre]);
 
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -20,7 +45,8 @@ export default function Home({
     return 'Good evening';
   };
 
-  const quickGridSongs = songs.slice(0, 6);
+  const quickQueue = songs.length > 0 ? songs : discoverSongs;
+  const quickGridSongs = quickQueue.slice(0, 6);
 
   return (
     <div style={containerStyle} className="spotify-gradient animate-fade-in">
@@ -28,55 +54,66 @@ export default function Home({
 
         <h1 style={greetingStyle}>{getGreeting()}</h1>
 
-        {songs.length > 0 ? (
-          <>
-            
-            <div style={quickGridStyle}>
-              {quickGridSongs.map((song) => (
-                <div
-                  key={song.id}
-                  className="transition-all"
-                  style={quickCardStyle}
-                  onClick={() => playSong(song, songs)}
-                >
-                  <img src={song.coverUrl} alt={song.title} style={quickImageStyle} />
-                  <div style={quickTitleContainerStyle}>
-                    <span style={quickTitleStyle}>{song.title}</span>
-                    <span style={quickArtistStyle}>{song.artist}</span>
-                  </div>
-                  <button className="quick-play-btn transition-all" style={quickPlayBtnStyle}>
-                    <img src={playIcon} alt="Play" width="16" height="16" />
-                  </button>
+        {quickGridSongs.length > 0 && (
+          <div style={quickGridStyle}>
+            {quickGridSongs.map((song) => (
+              <div
+                key={song.id}
+                className="transition-all"
+                style={quickCardStyle}
+                onClick={() => playSong(song, quickQueue)}
+              >
+                <img src={song.coverUrl} alt={song.title} style={quickImageStyle} />
+                <div style={quickTitleContainerStyle}>
+                  <span style={quickTitleStyle}>{song.title}</span>
+                  <span style={quickArtistStyle}>{song.artist}</span>
                 </div>
-              ))}
-            </div>
-
-            
-            <div style={sectionStyle}>
-              <h2 style={sectionTitleStyle}>Recommended Songs</h2>
-              <div style={carouselStyle}>
-                {songs.map((song) => (
-                  <SongCard
-                    key={song.id}
-                    song={song}
-                    contextQueue={songs}
-                    audioState={audioState}
-                    toggleLikeSong={toggleLikeSong}
-                    likedSongIds={likedSongIds}
-                  />
-                ))}
+                <button className="quick-play-btn transition-all" style={quickPlayBtnStyle}>
+                  <img src={playIcon} alt="Play" width="16" height="16" />
+                </button>
               </div>
-            </div>
-          </>
-        ) : (
-          <div style={emptyOnboardingStyle}>
-            <img src={musicNoteIcon} alt="Empty music library" width="64" height="64" />
-            <h2 style={{marginTop: '20px', fontWeight: '800'}}>Brotify Music Library is empty</h2>
-            <p style={{color: '#a7a7a7', marginTop: '8px', maxWidth: '400px'}}>
-              There are currently no songs in the library.
-            </p>
+            ))}
           </div>
         )}
+
+        {songs.length > 0 && (
+          <div style={sectionStyle}>
+            <h2 style={sectionTitleStyle}>Recommended Songs</h2>
+            <div style={carouselStyle}>
+              {songs.map((song) => (
+                <SongCard key={song.id} song={song} contextQueue={songs} />
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div style={sectionStyle}>
+          <h2 style={sectionTitleStyle}>Discover on Spotify</h2>
+
+          <div style={tabsRowStyle}>
+            {GENRE_TABS.map((tab) => (
+              <button
+                key={tab}
+                className="transition-all"
+                style={tabBtnStyle(tab === genre)}
+                onClick={() => setGenre(tab)}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
+
+          {loading && <p style={statusTextStyle}>Loading songs...</p>}
+          {error && <p style={{ ...statusTextStyle, color: '#ff9999' }}>{error}</p>}
+
+          {!loading && !error && (
+            <div style={carouselStyle}>
+              {discoverSongs.map((song) => (
+                <SongCard key={song.id} song={song} contextQueue={discoverSongs} />
+              ))}
+            </div>
+          )}
+        </div>
 
       </div>
     </div>
@@ -194,23 +231,26 @@ const carouselStyle = {
   scrollSnapType: 'x mandatory',
 };
 
-const emptyOnboardingStyle = {
+const tabsRowStyle = {
   display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  justifyContent: 'center',
-  padding: '80px 0',
-  textAlign: 'center',
+  gap: '10px',
+  flexWrap: 'wrap',
+  marginBottom: '20px',
 };
 
-const onboardingBtnStyle = {
-  backgroundColor: '#ffffff',
-  color: '#000000',
+const tabBtnStyle = (isActive) => ({
+  backgroundColor: isActive ? '#F4A340' : 'rgba(244, 163, 64, 0.1)',
+  color: isActive ? '#000' : '#fff',
   border: 'none',
-  padding: '12px 28px',
-  borderRadius: '24px',
-  fontSize: '0.9rem',
+  padding: '8px 18px',
+  borderRadius: '20px',
+  fontSize: '0.82rem',
   fontWeight: '700',
-  marginTop: '24px',
   cursor: 'pointer',
+});
+
+const statusTextStyle = {
+  color: '#9FB3CE',
+  fontSize: '0.9rem',
+  padding: '24px 0',
 };
