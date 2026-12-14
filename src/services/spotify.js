@@ -1,4 +1,3 @@
-// All Spotify Web API calls live here, so components stay simple
 import { getValidToken } from './spotifyAuth';
 
 const API = 'https://api.spotify.com/v1';
@@ -29,7 +28,7 @@ export async function spotifyFetch(path, options = {}) {
       const body = await res.json();
       if (body.error && body.error.message) message = body.error.message;
     } catch {
-      // body was not JSON, keep the default message
+      
     }
     throw new Error(message);
   }
@@ -38,7 +37,7 @@ export async function spotifyFetch(path, options = {}) {
   return text ? JSON.parse(text) : null;
 }
 
-// Spotify track  ->  the song shape Brotify's components already use
+
 export function normalizeTrack(track, fallbackCover) {
   const images = (track.album && track.album.images) || [];
   return {
@@ -52,7 +51,6 @@ export function normalizeTrack(track, fallbackCover) {
   };
 }
 
-// Track object that comes from the Web Playback SDK (slightly different shape)
 export function normalizeSdkTrack(track) {
   const images = (track.album && track.album.images) || [];
   return {
@@ -67,7 +65,6 @@ export function normalizeSdkTrack(track) {
 
 export const getProfile = () => spotifyFetch('/me');
 
-// Development Mode allows a maximum of 10 results per search
 export async function searchTracks(query) {
   const data = await spotifyFetch(
     `/search?q=${encodeURIComponent(query)}&type=track&limit=10`
@@ -81,7 +78,6 @@ export const startPlayback = (deviceId, uris, offsetUri) =>
     body: JSON.stringify({ uris, offset: { uri: offsetUri } }),
   });
 
-// ---------- Artists and albums ----------
 
 export function normalizeArtist(artist) {
   const images = artist.images || [];
@@ -106,7 +102,6 @@ export function normalizeAlbum(album) {
   };
 }
 
-// Remove repeats (same song id, or same title) while keeping the original order
 export function dedupeSongs(list) {
   const seen = new Set();
   return list.filter((song) => {
@@ -118,7 +113,6 @@ export function dedupeSongs(list) {
   });
 }
 
-// One search call that returns both artists and songs
 export async function searchAll(query) {
   const data = await spotifyFetch(
     `/search?q=${encodeURIComponent(query)}&type=track,artist&limit=10`
@@ -135,9 +129,7 @@ export async function getArtist(artistId) {
   return normalizeArtist(await spotifyFetch(`/artists/${artistId}`));
 }
 
-// Spotify removed "artist top tracks", so we search for the artist's songs instead.
-// Search gives 10 results per request, so we ask for 3 pages at once (30 results)
-// and the page can ask for the next 30 with "Load more".
+
 export async function getArtistSongs(artist, startOffset = 0) {
   const query = encodeURIComponent(`artist:"${artist.name}"`);
   const offsets = [startOffset, startOffset + 10, startOffset + 20];
@@ -153,7 +145,7 @@ export async function getArtistSongs(artist, startOffset = 0) {
   const allTracks = pages.flat();
   const songs = dedupeSongs(
     allTracks
-      .filter((t) => t.artists.some((a) => a.id === artist.id)) // keep only this artist's songs
+      .filter((t) => t.artists.some((a) => a.id === artist.id)) 
       .map((t) => normalizeTrack(t))
   );
 
@@ -162,7 +154,6 @@ export async function getArtistSongs(artist, startOffset = 0) {
   return { songs, nextOffset, hasMore };
 }
 
-// Spotify now allows at most 10 albums per request, so we ask for 3 pages at once (30 albums)
 export async function getArtistAlbums(artistId, startOffset = 0) {
   const offsets = [startOffset, startOffset + 10, startOffset + 20];
 
