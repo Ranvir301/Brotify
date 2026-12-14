@@ -21,6 +21,7 @@ export function PlayerProvider({ children }) {
   const [isMuted, setIsMuted] = useState(false);
   const [playerError, setPlayerError] = useState('');
 
+  // Load Spotify's Web Playback SDK once the user is logged in
   useEffect(() => {
     if (!userId) {
       setCurrentSong(null);
@@ -95,17 +96,12 @@ export function PlayerProvider({ children }) {
     };
   }, [userId]);
 
-  
-  
+  // The SDK only reports position when something changes, so we tick the progress bar ourselves
   useEffect(() => {
     if (!isPlaying) return undefined;
-
     const timer = setInterval(() => {
-      setProgress((p) =>
-        duration > 0 ? Math.min(p + 0.5, duration) : p + 0.5
-      );
+      setProgress((p) => (duration > 0 ? Math.min(p + 0.5, duration) : p + 0.5));
     }, 500);
-
     return () => clearInterval(timer);
   }, [isPlaying, duration]);
 
@@ -118,7 +114,7 @@ export function PlayerProvider({ children }) {
         return;
       }
 
-      
+      // clicking the song that is already loaded just toggles play / pause
       if (currentSong && currentSong.id === song.id) {
         playerRef.current.togglePlay();
         return;
@@ -129,7 +125,7 @@ export function PlayerProvider({ children }) {
       const start = Math.max(0, index - 20);
       const uris = list.slice(start, start + 100).map((s) => s.uri);
 
-      
+      // show the change instantly, Spotify's events will correct it if needed
       setCurrentSong(song);
       setIsPlaying(true);
       setProgress(0);
@@ -138,7 +134,7 @@ export function PlayerProvider({ children }) {
       try {
         await playerRef.current.activateElement();
       } catch {
-        
+        // some browsers do not need this
       }
 
       try {
@@ -156,67 +152,51 @@ export function PlayerProvider({ children }) {
       showToast('Pick a song to play first.', 'error');
       return;
     }
-
-    if (playerRef.current) {
-      playerRef.current.togglePlay();
-    }
+    if (playerRef.current) playerRef.current.togglePlay();
   }, [currentSong, showToast]);
+
+  const nextSong = useCallback(() => {
+    if (playerRef.current) playerRef.current.nextTrack();
+  }, []);
+
+  const prevSong = useCallback(() => {
+    if (playerRef.current) playerRef.current.previousTrack();
+  }, []);
+
+  const seek = useCallback((seconds) => {
+    const value = Number(seconds);
+    if (isNaN(value)) return;
+    if (playerRef.current) playerRef.current.seek(value * 1000);
+    setProgress(value);
+  }, []);
 
   const adjustVolume = useCallback((val) => {
     const value = Number(val);
     if (isNaN(value)) return;
-
     setVolume(value);
     setIsMuted(false);
-
-    if (playerRef.current) {
-      playerRef.current.setVolume(value);
-    }
+    if (playerRef.current) playerRef.current.setVolume(value);
   }, []);
 
   const toggleMute = useCallback(() => {
     const nextMuted = !isMuted;
     setIsMuted(nextMuted);
-
-    if (playerRef.current) {
-      playerRef.current.setVolume(nextMuted ? 0 : volume);
-    }
+    if (playerRef.current) playerRef.current.setVolume(nextMuted ? 0 : volume);
   }, [isMuted, volume]);
 
   const value = useMemo(
     () => ({
-      currentSong,
-      isPlaying,
-      progress,
-      duration,
-      volume,
-      isMuted,
-      playerError,
-      playSong,
-      togglePlay,
-      adjustVolume,
-      toggleMute,
+      currentSong, isPlaying, progress, duration, volume, isMuted, playerError,
+      playSong, togglePlay, nextSong, prevSong, seek, adjustVolume, toggleMute,
     }),
     [
-      currentSong,
-      isPlaying,
-      progress,
-      duration,
-      volume,
-      isMuted,
-      playerError,
-      playSong,
-      togglePlay,
-      adjustVolume,
-      toggleMute,
+      currentSong, isPlaying, progress, duration, volume, isMuted, playerError,
+      playSong, togglePlay, nextSong, prevSong, seek, adjustVolume, toggleMute,
     ]
   );
 
-  return (
-    <PlayerContext.Provider value={value}>
-      {children}
-    </PlayerContext.Provider>
-  );
+  return <PlayerContext.Provider value={value}>{children}</PlayerContext.Provider>;
 }
 
 export const usePlayer = () => useContext(PlayerContext);
+
