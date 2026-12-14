@@ -1,5 +1,9 @@
-import React from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import React, { useState } from 'react';
+import { useAuth } from '../context/AuthContext';
+import { useLikes } from '../context/LikesContext';
+import { usePlaylists } from '../context/PlaylistsContext';
+import PlaylistFormModal from './PlaylistFormModal';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import logoIcon from '../assets/icons/logo.svg';
 import homeActiveIcon from '../assets/icons/home-active.svg';
 import homeInactiveIcon from '../assets/icons/home-inactive.svg';
@@ -9,11 +13,18 @@ import adminActiveIcon from '../assets/icons/admin-active.svg';
 import adminInactiveIcon from '../assets/icons/admin-inactive.svg';
 import libraryIcon from '../assets/icons/library.svg';
 import heartWhiteIcon from '../assets/icons/heart-white.svg';
+import plusIcon from '../assets/icons/plus.svg';
+import musicNoteIcon from '../assets/icons/music-note.svg';
 
-export default function Sidebar({ currentUser, likedSongIds }) {
+export default function Sidebar() {
+  const { user } = useAuth();
+  const { likedSongs } = useLikes();
+  const { playlists, createPlaylist } = usePlaylists();
   const location = useLocation();
+  const navigate = useNavigate();
+  const [creating, setCreating] = useState(false);
 
-  const isAdmin = currentUser && currentUser.role === 'admin';
+  const isAdmin = user && user.role === 'admin';
   const isOnLikedSongs = location.pathname === '/liked-songs';
 
   return (
@@ -92,6 +103,14 @@ export default function Sidebar({ currentUser, likedSongIds }) {
             <img src={libraryIcon} alt="Your Library" width="24" height="24" />
             <span>Your Library</span>
           </div>
+          <button
+            className="transition-all"
+            style={createBtnStyle}
+            onClick={() => setCreating(true)}
+            title="Create playlist"
+          >
+            <img src={plusIcon} alt="Create playlist" width="20" height="20" />
+          </button>
         </div>
 
         <div style={libraryListStyle}>
@@ -102,16 +121,62 @@ export default function Sidebar({ currentUser, likedSongIds }) {
             </div>
             <div style={likedInfoStyle}>
               <div style={likedNameStyle}>Liked Songs</div>
-              <div style={likedSubtextStyle}>{likedSongIds.length} songs</div>
+              <div style={likedSubtextStyle}>{likedSongs.length} songs</div>
             </div>
           </NavLink>
+
+          {playlists.map((p) => (
+            <NavLink key={p.id} to={`/playlist/${p.id}`} style={({ isActive }) => likedItemStyle(isActive)}>
+              {p.songs[0] ? (
+                <img src={p.songs[0].coverUrl} alt="" style={playlistCoverStyle} />
+              ) : (
+                <div style={{ ...likedIconWrapperStyle, backgroundColor: '#0F1E36' }}>
+                  <img src={musicNoteIcon} alt="" width="20" height="20" />
+                </div>
+              )}
+              <div style={likedInfoStyle}>
+                <div style={likedNameStyle}>{p.name}</div>
+                <div style={likedSubtextStyle}>Playlist • {p.songs.length} songs</div>
+              </div>
+            </NavLink>
+          ))}
         </div>
       </div>
+
+      {creating && (
+        <PlaylistFormModal
+          onClose={() => setCreating(false)}
+          onSubmit={(name, description) => {
+            const created = createPlaylist(name, description);
+            setCreating(false);
+            if (created) navigate(`/playlist/${created.id}`);
+          }}
+        />
+      )}
     </div>
   );
 }
 
 // Styling
+const createBtnStyle = {
+  background: 'none',
+  border: 'none',
+  cursor: 'pointer',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  padding: '6px',
+  borderRadius: '50%',
+};
+
+const playlistCoverStyle = {
+  width: '48px',
+  height: '48px',
+  borderRadius: '10px',
+  objectFit: 'cover',
+  flexShrink: 0,
+};
+
 const sidebarStyle = {
   width: '300px',
   backgroundColor: '#0F1E36',
