@@ -1,19 +1,14 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { usePlayer } from '../context/PlayerContext';
+import { useLikes } from '../context/LikesContext';
+import AddToPlaylistButton from './AddToPlaylistButton';
 import heartWhiteIcon from '../assets/icons/heart-white.svg';
 import heartFilledIcon from '../assets/icons/heart-filled.svg';
 import heartOutlineIcon from '../assets/icons/heart-outline.svg';
 
-export default function LikedSongs({
-  likedSongIds,
-  getLikedSongs,
-  toggleLikeSong,
-  audioState,
-}) {
-  const navigate = useNavigate();
-  const { playSong, currentSong } = audioState;
-
-  const likedSongs = getLikedSongs ? getLikedSongs() : [];
+export default function LikedSongs() {
+  const { likedSongs, isLiked: checkLiked, toggleLikeSong } = useLikes();
+  const { playSong, currentSong } = usePlayer();
 
   const formatDuration = (sec) => {
     const m = Math.floor(sec / 60);
@@ -53,7 +48,7 @@ export default function LikedSongs({
 
           {likedSongs.map((song, idx) => {
             const isCurrent = currentSong && currentSong.id === song.id;
-            const isLiked = likedSongIds.includes(song.id);
+            const isLiked = checkLiked(song.id);
             return (
               <div
                 key={song.id}
@@ -76,7 +71,7 @@ export default function LikedSongs({
                 <div style={colActionsStyle} onClick={(e) => e.stopPropagation()}>
                   <button
                     style={actionBtnStyle}
-                    onClick={() => toggleLikeSong(song.id)}
+                    onClick={() => toggleLikeSong(song)}
                     title={isLiked ? "Unlike" : "Like"}
                   >
                     <img
@@ -86,6 +81,7 @@ export default function LikedSongs({
                       height="16"
                     />
                   </button>
+                  <AddToPlaylistButton song={song} size={16} />
                 </div>
 
                 <div style={colTimeStyle}>{formatDuration(song.duration)}</div>
@@ -235,7 +231,7 @@ const trackArtistStyle = {
 };
 
 const colActionsStyle = {
-  width: '60px',
+  width: '90px',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -265,3 +261,12 @@ const emptyTextStyle = {
   fontWeight: '500',
   textAlign: 'center',
 };
+               
+                
+  
+  
+  
+
+
+
+ 
