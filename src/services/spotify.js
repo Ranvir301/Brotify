@@ -1,134 +1,204 @@
-// Spotify login using the Authorization Code + PKCE flow (safe for front-end only apps)
+// All Spotify Web API calls live here, so components stay simple
+import { getValidToken } from './spotifyAuth';
 
-const CLIENT_ID = import.meta.env.VITE_SPOTIFY_CLIENT_ID;
-const REDIRECT_URI =
-  import.meta.env.VITE_SPOTIFY_REDIRECT_URI || 'http://127.0.0.1:5173/callback';
-const SCOPES =
-  'streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state';
-const TOKEN_URL = 'https://accounts.spotify.com/api/token';
+const API = 'https://api.spotify.com/v1';
 
-const ACCESS_KEY = 'spotify_access_token';
-const REFRESH_KEY = 'spotify_refresh_token';
-const EXPIRES_KEY = 'spotify_expires_at';
-const VERIFIER_KEY = 'spotify_code_verifier';
+export const FALLBACK_COVER =
+  'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=300&auto=format&fit=crop&q=60';
 
-function randomString(length) {
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-  const values = crypto.getRandomValues(new Uint8Array(length));
-  return Array.from(values, (v) => chars[v % chars.length]).join('');
-}
+export async function spotifyFetch(path, options = {}) {
+  const token = await getValidToken();
+  if (!token) throw new Error('You are not logged in to Spotify.');
 
-function base64Url(buffer) {
-  return btoa(String.fromCharCode(...new Uint8Array(buffer)))
-    .replace(/=/g, '')
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_');
-}
+  const url = path.startsWith('http') ? path : `${API}${path}`;
 
-function saveTokens(data) {
-  localStorage.setItem(ACCESS_KEY, data.access_token);
-  if (data.refresh_token) localStorage.setItem(REFRESH_KEY, data.refresh_token);
-  localStorage.setItem(EXPIRES_KEY, String(Date.now() + data.expires_in * 1000));
-}
-
-export function clearTokens() {
-  localStorage.removeItem(ACCESS_KEY);
-  localStorage.removeItem(REFRESH_KEY);
-  localStorage.removeItem(EXPIRES_KEY);
-  localStorage.removeItem(VERIFIER_KEY);
-}
-
-export function hasSession() {
-  return Boolean(localStorage.getItem(REFRESH_KEY));
-}
-
-// Step 1: send the user to Spotify to log in
-export async function loginWithSpotify() {
-  if (!CLIENT_ID) {
-    throw new Error(
-      'Missing VITE_SPOTIFY_CLIENT_ID. Add it to your .env file and restart the dev server.'
-    );
-  }
-
-  const verifier = randomString(64);
-  localStorage.setItem(VERIFIER_KEY, verifier);
-
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
-
-  const params = new URLSearchParams({
-    client_id: CLIENT_ID,
-    response_type: 'code',
-    redirect_uri: REDIRECT_URI,
-    scope: SCOPES,
-    code_challenge_method: 'S256',
-    code_challenge: base64Url(digest),
+  const res = await fetch(url, {
+    ...options,
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
   });
 
-  window.location.href = `https://accounts.spotify.com/authorize?${params.toString()}`;
-}
+  if (res.status === 429) throw new Error('Too many requests. Please wait a moment and try again.');
 
-// Step 2: Spotify sends the user back with ?code=... and we swap it for tokens
-export async function exchangeCode(code) {
-  const verifier = localStorage.getItem(VERIFIER_KEY);
-  if (!verifier) {
-    throw new Error('Login session expired. Please start the login again.');
+  if (!res.ok) {
+    let message = `Spotify error (${res.status})`;
+    try {
+      const body = await res.json();
+      if (body.error && body.error.message) message = body.error.message;
+    } catch {
+      // body was not JSON, keep the default message
+    }
+    throw new Error(message);
   }
 
-  const res = await fetch(TOKEN_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      client_id: CLIENT_ID,
-      grant_type: 'authorization_code',
-      code,
-      redirect_uri: REDIRECT_URI,
-      code_verifier: verifier,
-    }),
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+
+// Spotify track  ->  the song shape Brotify's components already use
+export function normalizeTrack(track, fallbackCover) {
+  const images = (track.album && track.album.images) || [];
+  return {
+    id: track.id,
+    uri: track.uri,
+    title: track.name,
+    artist: track.artists.map((a) => a.name).join(', '),
+    artistIds: track.artists.map((a) => a.id),
+    coverUrl: (images[1] || images[0] || {}).url || fallbackCover || FALLBACK_COVER,
+    duration: Math.round((track.duration_ms || 0) / 1000),
+  };
+}
+
+// Track object that comes from the Web Playback SDK (slightly different shape)
+export function normalizeSdkTrack(track) {
+  const images = (track.album && track.album.images) || [];
+  return {
+    id: track.id || track.uri,
+    uri: track.uri,
+    title: track.name,
+    artist: track.artists.map((a) => a.name).join(', '),
+    coverUrl: (images[0] || {}).url || FALLBACK_COVER,
+    duration: Math.round((track.duration_ms || 0) / 1000),
+  };
+}
+
+export const getProfile = () => spotifyFetch('/me');
+
+// Development Mode allows a maximum of 10 results per search
+export async function searchTracks(query) {
+  const data = await spotifyFetch(
+    `/search?q=${encodeURIComponent(query)}&type=track&limit=10`
+  );
+  return data.tracks.items.filter(Boolean).map((t) => normalizeTrack(t));
+}
+
+export const startPlayback = (deviceId, uris, offsetUri) =>
+  spotifyFetch(`/me/player/play?device_id=${deviceId}`, {
+    method: 'PUT',
+    body: JSON.stringify({ uris, offset: { uri: offsetUri } }),
   });
 
-  if (!res.ok) throw new Error('Could not complete the Spotify login. Please try again.');
+// ---------- Artists and albums ----------
 
-  saveTokens(await res.json());
-  localStorage.removeItem(VERIFIER_KEY);
+export function normalizeArtist(artist) {
+  const images = artist.images || [];
+  return {
+    id: artist.id,
+    name: artist.name,
+    imageUrl: (images[1] || images[0] || {}).url || null,
+    genres: artist.genres || [],
+  };
 }
 
-let refreshing = null;
+export function normalizeAlbum(album) {
+  const images = album.images || [];
+  return {
+    id: album.id,
+    name: album.name,
+    coverUrl: (images[1] || images[0] || {}).url || FALLBACK_COVER,
+    year: (album.release_date || '').slice(0, 4),
+    type: album.album_type || 'album',
+    totalTracks: album.total_tracks || 0,
+    artist: (album.artists || []).map((a) => a.name).join(', '),
+  };
+}
 
-async function refreshAccessToken() {
-  const refreshToken = localStorage.getItem(REFRESH_KEY);
-  if (!refreshToken) return null;
+// Remove repeats (same song id, or same title) while keeping the original order
+export function dedupeSongs(list) {
+  const seen = new Set();
+  return list.filter((song) => {
+    const key = song.title.toLowerCase();
+    if (seen.has(song.id) || seen.has(key)) return false;
+    seen.add(song.id);
+    seen.add(key);
+    return true;
+  });
+}
 
-  // if several requests ask at once, they all share one refresh call
-  if (!refreshing) {
-    refreshing = fetch(TOKEN_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        client_id: CLIENT_ID,
-        grant_type: 'refresh_token',
-        refresh_token: refreshToken,
-      }),
-    })
-      .then(async (res) => {
-        if (!res.ok) {
-          clearTokens();
-          return null;
-        }
-        const data = await res.json();
-        saveTokens(data);
-        return data.access_token;
-      })
-      .finally(() => {
-        refreshing = null;
-      });
+// One search call that returns both artists and songs
+export async function searchAll(query) {
+  const data = await spotifyFetch(
+    `/search?q=${encodeURIComponent(query)}&type=track,artist&limit=10`
+  );
+  const tracks = ((data.tracks && data.tracks.items) || []).filter(Boolean);
+  const artists = ((data.artists && data.artists.items) || []).filter(Boolean);
+  return {
+    tracks: tracks.map((t) => normalizeTrack(t)),
+    artists: artists.map(normalizeArtist),
+  };
+}
+
+export async function getArtist(artistId) {
+  return normalizeArtist(await spotifyFetch(`/artists/${artistId}`));
+}
+
+// Spotify removed "artist top tracks", so we search for the artist's songs instead.
+// Search gives 10 results per request, so we ask for 3 pages at once (30 results)
+// and the page can ask for the next 30 with "Load more".
+export async function getArtistSongs(artist, startOffset = 0) {
+  const query = encodeURIComponent(`artist:"${artist.name}"`);
+  const offsets = [startOffset, startOffset + 10, startOffset + 20];
+
+  const pages = await Promise.all(
+    offsets.map((offset) =>
+      spotifyFetch(`/search?q=${query}&type=track&limit=10&offset=${offset}`).then(
+        (data) => ((data.tracks && data.tracks.items) || []).filter(Boolean)
+      )
+    )
+  );
+
+  const allTracks = pages.flat();
+  const songs = dedupeSongs(
+    allTracks
+      .filter((t) => t.artists.some((a) => a.id === artist.id)) // keep only this artist's songs
+      .map((t) => normalizeTrack(t))
+  );
+
+  const nextOffset = startOffset + 30;
+  const hasMore = pages.every((p) => p.length === 10) && nextOffset <= 970;
+  return { songs, nextOffset, hasMore };
+}
+
+// Spotify now allows at most 10 albums per request, so we ask for 3 pages at once (30 albums)
+export async function getArtistAlbums(artistId, startOffset = 0) {
+  const offsets = [startOffset, startOffset + 10, startOffset + 20];
+
+  const pages = await Promise.all(
+    offsets.map((offset) =>
+      spotifyFetch(
+        `/artists/${artistId}/albums?include_groups=album,single&limit=10&offset=${offset}`
+      )
+    )
+  );
+
+  const albums = pages
+    .flatMap((page) => (page.items || []).filter(Boolean))
+    .map(normalizeAlbum);
+
+  return {
+    albums,
+    nextOffset: startOffset + 30,
+    hasMore: Boolean(pages[2] && pages[2].next),
+  };
+}
+
+export async function getAlbum(albumId) {
+  const data = await spotifyFetch(`/albums/${albumId}`);
+  const album = normalizeAlbum(data);
+
+  let items = (data.tracks && data.tracks.items) || [];
+  let next = data.tracks && data.tracks.next;
+  let pagesLoaded = 0;
+  while (next && pagesLoaded < 10) {
+    const page = await spotifyFetch(next);
+    items = items.concat(page.items || []);
+    next = page.next;
+    pagesLoaded += 1;
   }
-  return refreshing;
-}
 
-// Always use this to get a token: it refreshes automatically when it is about to expire
-export async function getValidToken() {
-  const token = localStorage.getItem(ACCESS_KEY);
-  const expiresAt = Number(localStorage.getItem(EXPIRES_KEY) || 0);
-  if (token && Date.now() < expiresAt - 60000) return token;
-  return refreshAccessToken();
+  const tracks = items.filter(Boolean).map((t) => normalizeTrack(t, album.coverUrl));
+  return { album, tracks };
 }
