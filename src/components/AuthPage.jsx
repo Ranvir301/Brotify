@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import logoIcon from '../assets/icons/logo.svg';
@@ -20,6 +21,9 @@ export default function AuthPage() {
         setErrorMessage(err.message);
       });
   };
+
+
+
   return (
     <div style={containerStyle}>
       <div style={cardStyle} className="glass-card animate-fade-in">
@@ -161,12 +165,3 @@ const demoRowStyle = {
   justifyContent: 'space-between',
   marginTop: '4px',
 };
-
-  
-          
-  
-
-
-
-
-

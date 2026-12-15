@@ -188,8 +188,3 @@ const artistsRowStyle = {
   paddingBottom: '12px',
 };
 
-
-  
-                     
-
-

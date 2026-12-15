@@ -2,13 +2,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-
+// Spotify sends the user back here after login: /callback?code=...
 export default function Callback() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { completeLogin } = useAuth();
   const [errorMessage, setErrorMessage] = useState('');
-  const handled = useRef(false); 
+  const handled = useRef(false); // the code can only be used once, even in StrictMode
 
   useEffect(() => {
     if (handled.current) return;

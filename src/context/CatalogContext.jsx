@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useMemo } from 'react';
 import useLocalStorage from '../hooks/useLocalStorage';
 
-
+// The admin's curated list of Spotify tracks (shown on Home)
 const CatalogContext = createContext(null);
 
 export function CatalogProvider({ children }) {

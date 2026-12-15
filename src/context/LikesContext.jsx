@@ -9,7 +9,7 @@ export function LikesProvider({ children }) {
   const { showToast } = useToast();
   const [likedSongs, setLikedSongs] = useState([]);
 
- 
+  // every Spotify user gets their own liked list
   const storageKey = user ? `brotify_liked_${user.id}` : null;
 
   useEffect(() => {

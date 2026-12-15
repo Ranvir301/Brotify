@@ -1,12 +1,14 @@
-// Starting catalog is empty on purpose — the admin fills it in from the Admin Panel.
-export const defaultSongs = [];
-
-// Browse categories shown on the Search page
+// Browse categories shown on the Search page (clicking one searches Spotify for it)
 export const defaultCategories = [
-  { id: "cat-punjabi", name: "Punjabi", color: "#bc5a00" },
-  { id: "cat-hiphop", name: "Hip Hop", color: "#e1306c" },
-  { id: "cat-lofi", name: "Lofi", color: "#772b93" },
-  { id: "cat-sadsongs", name: "Sad Song", color: "#0d96d3" },
-  { id: "cat-pop", name: "Pop", color: "#1db954" },
-  { id: "cat-rock", name: "Rock", color: "#e91429" }
+  { id: 1, name: 'Punjabi', color: '#E8742A' },
+  { id: 2, name: 'Hip Hop', color: '#8D67AB' },
+  { id: 3, name: 'Lofi', color: '#477D95' },
+  { id: 4, name: 'Sad Song', color: '#4B6A9B' },
+  { id: 5, name: 'Pop', color: '#E91E63' },
+  { id: 6, name: 'Rock', color: '#BA5D07' },
+  { id: 7, name: 'Bollywood', color: '#D84000' },
+  { id: 8, name: 'Workout', color: '#1E8F6E' },
 ];
+
+// Not used any more (songs now come from Spotify) but kept so old imports never break
+export const defaultSongs = [];

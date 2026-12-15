@@ -1,4 +1,6 @@
 import React from 'react';
+import { usePlayer } from '../context/PlayerContext';
+import { useLikes } from '../context/LikesContext';
 import heartFilledIcon from '../assets/icons/heart-filled.svg';
 import heartOutlineIcon from '../assets/icons/heart-outline.svg';
 import previousIcon from '../assets/icons/previous.svg';
@@ -9,13 +11,14 @@ import volumeMuteIcon from '../assets/icons/volume-mute.svg';
 import volumeLowIcon from '../assets/icons/volume-low.svg';
 import volumeHighIcon from '../assets/icons/volume-high.svg';
 
-export default function Player({ audioState, likedSongIds, toggleLikeSong }) {
+export default function Player() {
   const {
-    currentSong, isPlaying, progress, duration, volume, isMuted,
+    currentSong, isPlaying, progress, duration, volume, isMuted, playerError,
     togglePlay, nextSong, prevSong, seek, adjustVolume, toggleMute,
-  } = audioState;
+  } = usePlayer();
+  const { isLiked: checkLiked, toggleLikeSong } = useLikes();
 
-  const isLiked = currentSong && likedSongIds.includes(currentSong.id);
+  const isLiked = currentSong && checkLiked(currentSong.id);
 
   const formatTime = (sec) => {
     if (isNaN(sec)) return "0:00";
@@ -41,7 +44,7 @@ export default function Player({ audioState, likedSongIds, toggleLikeSong }) {
             </div>
             <button
               style={heartBtnStyle}
-              onClick={() => toggleLikeSong(currentSong.id)}
+              onClick={() => toggleLikeSong(currentSong)}
               title={isLiked ? "Unlike" : "Like"}
             >
               <img
@@ -53,7 +56,7 @@ export default function Player({ audioState, likedSongIds, toggleLikeSong }) {
             </button>
           </>
         ) : (
-          <div style={noTrackStyle}>No song playing</div>
+          <div style={noTrackStyle}>{playerError || 'No song playing'}</div>
         )}
       </div>
 

@@ -261,12 +261,3 @@ const emptyTextStyle = {
   fontWeight: '500',
   textAlign: 'center',
 };
-               
-                
-  
-  
-  
-
-
-
- 

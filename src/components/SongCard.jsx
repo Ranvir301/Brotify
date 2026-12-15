@@ -1,20 +1,18 @@
 import React from 'react';
+import { usePlayer } from '../context/PlayerContext';
+import { useLikes } from '../context/LikesContext';
+import AddToPlaylistButton from './AddToPlaylistButton';
 import playIcon from '../assets/icons/play.svg';
 import pauseIcon from '../assets/icons/pause.svg';
 import heartFilledIcon from '../assets/icons/heart-filled.svg';
 import heartOutlineIcon from '../assets/icons/heart-outline.svg';
 
-export default function SongCard({
-  song,
-  contextQueue,
-  audioState,
-  toggleLikeSong,
-  likedSongIds,
-}) {
-  const { playSong, currentSong, isPlaying } = audioState;
+export default function SongCard({ song, contextQueue }) {
+  const { playSong, currentSong, isPlaying } = usePlayer();
+  const { isLiked: checkLiked, toggleLikeSong } = useLikes();
 
   const isCurrent = currentSong && currentSong.id === song.id;
-  const isLiked = likedSongIds.includes(song.id);
+  const isLiked = checkLiked(song.id);
 
   const handlePlayClick = (e) => {
     e.stopPropagation();
@@ -52,7 +50,7 @@ export default function SongCard({
       <div style={optionsWrapperStyle}>
         <button
           style={actionBtnStyle}
-          onClick={(e) => { e.stopPropagation(); toggleLikeSong(song.id); }}
+          onClick={(e) => { e.stopPropagation(); toggleLikeSong(song); }}
           title={isLiked ? "Unlike" : "Like"}
         >
           <img
@@ -62,6 +60,7 @@ export default function SongCard({
             height="18"
           />
         </button>
+        <AddToPlaylistButton song={song} size={18} />
       </div>
     </div>
   );

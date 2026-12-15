@@ -1,10 +1,16 @@
 import React, { useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import searchIcon from '../assets/icons/search.svg';
 import chevronDownIcon from '../assets/icons/chevron-down.svg';
 import logoutIcon from '../assets/icons/logout.svg';
  
-export default function Header({ currentUser, searchQuery, setSearchQuery, logout }) {
+export default function Header() {
+  const { user: currentUser, logout } = useAuth();
+  // the search text lives in the URL (/search?q=...), so the Search page can read it too
+  const [searchParams, setSearchParams] = useSearchParams();
+  const searchQuery = searchParams.get('q') || '';
+  const setSearchQuery = (value) => setSearchParams(value ? { q: value } : {}, { replace: true });
   const location = useLocation();
   const [dropdownOpen, setDropdownOpen] = useState(false);
  
@@ -36,11 +42,7 @@ export default function Header({ currentUser, searchQuery, setSearchQuery, logou
           onClick={() => setDropdownOpen(!dropdownOpen)}
         >
           <img
-            src={
-              currentUser.role === 'admin'
-                ? "https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=100&auto=format&fit=crop&q=80"
-                : "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80"
-            }
+            src={currentUser.image || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80"}
             alt="Profile"
             style={profileImageStyle}
           />
@@ -71,7 +73,7 @@ export default function Header({ currentUser, searchQuery, setSearchQuery, logou
             </div>
             <div style={dividerStyle} />
             <div className="dropdown-item" style={{cursor: 'default', color: '#727272'}}>
-              Role: {currentUser.role.toUpperCase()}
+              Role: {currentUser.role.toUpperCase()}<br />ID: {currentUser.id}
             </div>
           </div>
         )}
@@ -79,7 +81,7 @@ export default function Header({ currentUser, searchQuery, setSearchQuery, logou
     </div>
   );
 }
- 
+
 // Styling
 const headerStyle = {
   height: '64px',
@@ -90,7 +92,7 @@ const headerStyle = {
   position: 'relative',
   zIndex: 10,
 };
- 
+
 const searchContainerStyle = {
   position: 'relative',
   display: 'flex',
@@ -98,13 +100,13 @@ const searchContainerStyle = {
   flex: '0 1 360px',
   marginLeft: '16px',
 };
- 
+
 const searchIconStyle = {
   position: 'absolute',
   left: '12px',
   pointerEvents: 'none',
 };
- 
+
 const searchInputStyle = {
   width: '100%',
   padding: '12px 12px 12px 42px',
@@ -118,12 +120,12 @@ const searchInputStyle = {
   fontFamily: "'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif",
   transition: 'border-color 0.2s, background-color 0.2s',
 };
- 
+
 const rightMenuContainerStyle = {
   position: 'relative',
   marginLeft: 'auto',
 };
- 
+
 const profilePillStyle = {
   display: 'flex',
   alignItems: 'center',
@@ -135,25 +137,25 @@ const profilePillStyle = {
   border: '1px solid rgba(244, 163, 64, 0.15)',
   userSelect: 'none',
 };
- 
+
 const profileImageStyle = {
   width: '28px',
   height: '28px',
   borderRadius: '50%',
   objectFit: 'cover',
 };
- 
+
 const profileNameStyle = {
   fontSize: '0.85rem',
   fontWeight: '700',
   color: '#fff',
 };
- 
+
 const dropdownStyle = {
   right: '0',
   top: '42px',
 };
- 
+
 const dividerStyle = {
   height: '1px',
   backgroundColor: '#2A4166',

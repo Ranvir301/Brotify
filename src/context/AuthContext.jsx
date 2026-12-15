@@ -38,7 +38,7 @@ export function AuthProvider({ children }) {
       });
   }, []);
 
-  
+  // On page refresh: if we already have a Spotify session, restore the user
   useEffect(() => {
     if (!hasSession()) {
       setLoading(false);
