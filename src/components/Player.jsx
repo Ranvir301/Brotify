@@ -31,14 +31,14 @@ export default function Player() {
   const volumePercent = isMuted ? 0 : volume * 100;
 
   return (
-    <div style={playerContainerStyle}>
+    <div className="player" style={playerContainerStyle}>
 
       {}
-      <div style={trackInfoSectionStyle}>
+      <div className="player-info" style={trackInfoSectionStyle}>
         {currentSong ? (
           <>
-            <img src={currentSong.coverUrl} alt={currentSong.title} style={playerCoverStyle} />
-            <div style={playerTextWrapperStyle}>
+            <img className="player-cover" src={currentSong.coverUrl} alt={currentSong.title} style={playerCoverStyle} />
+            <div className="player-text" style={playerTextWrapperStyle}>
               <div style={playerTitleStyle}>{currentSong.title}</div>
               <div style={playerArtistStyle}>{currentSong.artist}</div>
             </div>
@@ -56,13 +56,13 @@ export default function Player() {
             </button>
           </>
         ) : (
-          <div style={noTrackStyle}>{playerError || 'No song playing'}</div>
+          <div className="player-no-track" style={noTrackStyle}>{playerError || 'No song playing'}</div>
         )}
       </div>
 
       {}
-      <div style={controlsSectionStyle}>
-        <div style={controlsRowStyle}>
+      <div className="player-controls" style={controlsSectionStyle}>
+        <div className="player-controls-row" style={controlsRowStyle}>
           <button style={controlBtnStyle(false)} onClick={prevSong} title="Previous">
             <img src={previousIcon} alt="Previous" width="20" height="20" />
           </button>
@@ -87,7 +87,7 @@ export default function Player() {
           </button>
         </div>
 
-        <div style={progressRowStyle}>
+        <div className="player-progress" style={progressRowStyle}>
           <span style={timeLabelStyle}>{formatTime(progress)}</span>
           <div style={sliderContainerStyle}>
             <input
@@ -107,7 +107,7 @@ export default function Player() {
       </div>
 
       {}
-      <div style={volumeSectionStyle}>
+      <div className="player-volume" style={volumeSectionStyle}>
         <button style={volumeBtnStyle} onClick={toggleMute}>
           <img
             src={
@@ -176,6 +176,7 @@ const playerCoverStyle = {
 };
 
 const playerTextWrapperStyle = {
+  minWidth: 0,
   display: 'flex',
   flexDirection: 'column',
   padding: '0 14px',
