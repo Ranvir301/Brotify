@@ -42,7 +42,7 @@ export function hasSession() {
   return Boolean(localStorage.getItem(REFRESH_KEY));
 }
 
-
+// Step 1: send the user to Spotify to log in
 export async function loginWithSpotify() {
   if (!CLIENT_ID) {
     throw new Error(
@@ -67,7 +67,7 @@ export async function loginWithSpotify() {
   window.location.href = `https://accounts.spotify.com/authorize?${params.toString()}`;
 }
 
-
+// Step 2: Spotify sends the user back with ?code=... and we swap it for tokens
 export async function exchangeCode(code) {
   const verifier = localStorage.getItem(VERIFIER_KEY);
   if (!verifier) {
@@ -98,7 +98,7 @@ async function refreshAccessToken() {
   const refreshToken = localStorage.getItem(REFRESH_KEY);
   if (!refreshToken) return null;
 
-  
+  // if several requests ask at once, they all share one refresh call
   if (!refreshing) {
     refreshing = fetch(TOKEN_URL, {
       method: 'POST',
@@ -125,7 +125,7 @@ async function refreshAccessToken() {
   return refreshing;
 }
 
-
+// Always use this to get a token: it refreshes automatically when it is about to expire
 export async function getValidToken() {
   const token = localStorage.getItem(ACCESS_KEY);
   const expiresAt = Number(localStorage.getItem(EXPIRES_KEY) || 0);
