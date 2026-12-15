@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 
 export default function NotFound() {
   return (
-    <div style={containerStyle} className="animate-fade-in">
+    <div style={containerStyle} className="animate-fade-in not-found-container">
       <h1 style={titleStyle}>404</h1>
       <p style={textStyle}>This page does not exist.</p>
       <Link to="/" style={linkStyle}>Go back home</Link>
