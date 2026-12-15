@@ -5,7 +5,7 @@ import searchIcon from '../assets/icons/search.svg';
 import chevronDownIcon from '../assets/icons/chevron-down.svg';
 import logoutIcon from '../assets/icons/logout.svg';
  
-export default function Header() {
+export default function Header({ onMenuClick, menuOpen = false }) {
   const { user: currentUser, logout } = useAuth();
   // the search text lives in the URL (/search?q=...), so the Search page can read it too
   const [searchParams, setSearchParams] = useSearchParams();
@@ -19,12 +19,27 @@ export default function Header() {
   const isOnSearchPage = location.pathname === '/search';
  
   return (
-    <div style={headerStyle}>
-      
+    <div className="app-header" style={headerStyle}>
+      {/* hamburger: only visible on small screens (see index.css) */}
+      <button
+        type="button"
+        className="menu-btn"
+        onClick={onMenuClick}
+        aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+        aria-expanded={menuOpen}
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <line x1="4" y1="7" x2="20" y2="7" />
+          <line x1="4" y1="12" x2="20" y2="12" />
+          <line x1="4" y1="17" x2="20" y2="17" />
+        </svg>
+      </button>
+
       {isOnSearchPage && (
-        <div style={searchContainerStyle}>
-          <img src={searchIcon} alt="Search" width="20" height="20" style={searchIconStyle} />
+        <div className="header-search" style={searchContainerStyle}>
+          <img className="header-search-icon" src={searchIcon} alt="Search" width="20" height="20" style={searchIconStyle} />
           <input
+            className="header-search-input"
             type="text"
             placeholder="What do you want to play?"
             value={searchQuery}
@@ -37,7 +52,7 @@ export default function Header() {
       
       <div style={rightMenuContainerStyle}>
         <div
-          className="transition-all"
+          className="transition-all profile-pill"
           style={profilePillStyle}
           onClick={() => setDropdownOpen(!dropdownOpen)}
         >
@@ -46,10 +61,11 @@ export default function Header() {
             alt="Profile"
             style={profileImageStyle}
           />
-          <span style={profileNameStyle}>
+          <span className="profile-name" style={profileNameStyle}>
             {currentUser.username}
           </span>
           <img
+            className="profile-chevron"
             src={chevronDownIcon}
             alt={dropdownOpen ? "Close menu" : "Open menu"}
             width="16"
