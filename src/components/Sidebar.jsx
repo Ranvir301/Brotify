@@ -16,7 +16,7 @@ import heartWhiteIcon from '../assets/icons/heart-white.svg';
 import plusIcon from '../assets/icons/plus.svg';
 import musicNoteIcon from '../assets/icons/music-note.svg';
 
-export default function Sidebar() {
+export default function Sidebar({ open = false }) {
   const { user } = useAuth();
   const { likedSongs } = useLikes();
   const { playlists, createPlaylist } = usePlaylists();
@@ -28,16 +28,16 @@ export default function Sidebar() {
   const isOnLikedSongs = location.pathname === '/liked-songs';
 
   return (
-    <div style={sidebarStyle}>
+    <div className={`sidebar${open ? ' open' : ''}`} style={sidebarStyle}>
 
       
-      <NavLink to="/" style={logoContainerStyle}>
+      <NavLink to="/" className="sidebar-logo" style={logoContainerStyle}>
         <img src={logoIcon} alt="Brotify" width="40" height="40" />
         <span style={logoTextStyle}>Brotify</span>
       </NavLink>
 
       
-      <div style={menuContainerStyle}>
+      <div className="sidebar-menu" style={menuContainerStyle}>
         <NavLink
           to="/"
           end
@@ -97,7 +97,7 @@ export default function Sidebar() {
       </div>
 
       
-      <div style={libraryContainerStyle}>
+      <div className="sidebar-library" style={libraryContainerStyle}>
         <div style={libraryHeaderStyle}>
           <div style={libraryTitleStyle}>
             <img src={libraryIcon} alt="Your Library" width="24" height="24" />
@@ -113,7 +113,7 @@ export default function Sidebar() {
           </button>
         </div>
 
-        <div style={libraryListStyle}>
+        <div className="sidebar-library-list" style={libraryListStyle}>
           
           <NavLink to="/liked-songs" style={likedItemStyle(isOnLikedSongs)}>
             <div className="liked-gradient" style={likedIconWrapperStyle}>
