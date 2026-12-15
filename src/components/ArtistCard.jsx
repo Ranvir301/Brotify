@@ -7,14 +7,14 @@ export default function ArtistCard({ artist }) {
 
   return (
     <div
-      className="transition-all"
+      className="transition-all artist-card"
       style={cardStyle}
       onClick={() => navigate(`/artist/${artist.id}`)}
     >
       {artist.imageUrl ? (
-        <img src={artist.imageUrl} alt={artist.name} style={imageStyle} />
+        <img className="artist-card-avatar" src={artist.imageUrl} alt={artist.name} style={imageStyle} />
       ) : (
-        <div style={placeholderStyle}>{artist.name.charAt(0).toUpperCase()}</div>
+        <div className="artist-card-avatar" style={placeholderStyle}>{artist.name.charAt(0).toUpperCase()}</div>
       )}
       <div style={nameStyle}>{artist.name}</div>
       <div style={labelStyle}>Artist</div>
@@ -75,3 +75,6 @@ const labelStyle = {
   color: '#9FB3CE',
   marginTop: '4px',
 };
+
+  
+  
