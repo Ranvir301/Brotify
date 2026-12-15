@@ -49,17 +49,17 @@ export default function Home() {
   const quickGridSongs = quickQueue.slice(0, 6);
 
   return (
-    <div style={containerStyle} className="spotify-gradient animate-fade-in">
+    <div style={containerStyle} className="spotify-gradient animate-fade-in page-container">
       <div style={scrollContentStyle}>
 
         <h1 style={greetingStyle}>{getGreeting()}</h1>
 
         {quickGridSongs.length > 0 && (
-          <div style={quickGridStyle}>
+          <div className="quick-grid" style={quickGridStyle}>
             {quickGridSongs.map((song) => (
               <div
                 key={song.id}
-                className="transition-all"
+                className="transition-all quick-card"
                 style={quickCardStyle}
                 onClick={() => playSong(song, quickQueue)}
               >
@@ -133,7 +133,7 @@ const scrollContentStyle = {
 };
 
 const greetingStyle = {
-  fontSize: '2rem',
+  fontSize: 'clamp(1.5rem, 5vw, 2rem)',
   fontWeight: '800',
   marginBottom: '24px',
   color: '#fff',
@@ -142,7 +142,7 @@ const greetingStyle = {
 
 const quickGridStyle = {
   display: 'grid',
-  gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+  gridTemplateColumns: 'repeat(auto-fill, minmax(min(280px, 100%), 1fr))',
   gap: '16px',
   marginBottom: '40px',
 };
