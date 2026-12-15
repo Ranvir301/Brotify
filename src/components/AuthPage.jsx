@@ -13,80 +13,118 @@ export default function AuthPage() {
   const handleLogin = () => {
     setErrorMessage('');
 
-    login()
-      .then(() => {
-        
-      })
-      .catch((err) => {
-        setErrorMessage(err.message);
-      });
+    login().catch((err) => {
+      setErrorMessage(err.message);
+    });
   };
 
-
-
   return (
-    <div style={containerStyle}>
-      <div style={cardStyle} className="glass-card animate-fade-in">
+    <div className="auth-container" style={containerStyle}>
+      <style>{`
+        * {
+          box-sizing: border-box;
+        }
 
-        <div style={logoWrapperStyle}>
-          <img src={logoIcon} alt="Brotify" width="50" height="50" />
-          <span style={logoTextStyle}>Brotify</span>
-        </div>
+        .auth-card {
+          width: 420px;
+          max-width: 100%;
+          padding: 40px 32px;
+        }
 
-        <h2 style={titleStyle}>Log in to continue</h2>
+        .auth-demo-row {
+          display: flex;
+          justify-content: space-between;
+          gap: 12px;
+          flex-wrap: wrap;
+        }
 
-        {errorMessage && (
-          <div style={errorBannerStyle}>
-            {errorMessage}
+        @media (max-width: 600px) {
+          .auth-container {
+            padding: 24px 16px;
+          }
+
+          .auth-card {
+            width: 100%;
+            max-width: 420px;
+            padding: 30px 20px;
+          }
+        }
+
+        @media (max-width: 360px) {
+          .auth-card {
+            padding: 24px 16px;
+          }
+
+          .auth-demo-row {
+            flex-direction: column;
+            gap: 4px;
+          }
+
+          .auth-title {
+            font-size: 1.2rem !important;
+          }
+        }
+      `}</style>
+
+      <div className="glass-card animate-fade-in auth-card">
+
+          <div style={logoWrapperStyle}>
+            <img src={logoIcon} alt="Brotify" width="50" height="50" />
+            <span style={logoTextStyle}>Brotify</span>
           </div>
-        )}
 
-        <button
-          onClick={handleLogin}
-          style={{ ...submitBtnStyle, width: '100%' }}
-          className="transition-all"
-        >
-          Continue with Spotify
-        </button>
+          <h2 style={titleStyle} className="auth-title">
+            Log in to continue
+          </h2>
 
-        <div style={dividerStyle} />
+          {errorMessage && (
+            <div style={errorBannerStyle}>
+              {errorMessage}
+            </div>
+          )}
 
-        <div style={demoAccountPanelStyle}>
-          <div style={demoHeaderStyle}>Before you start</div>
-          <div style={demoRowStyle}>
-            <span style={{fontWeight: '700'}}>Playback:</span>
-            <span style={{color: '#F4A340'}}>Spotify Premium required</span>
+          <button
+            onClick={handleLogin}
+            style={{ ...submitBtnStyle, width: '100%' }}
+            className="transition-all"
+          >
+            Continue with Spotify
+          </button>
+
+          <div style={dividerStyle} />
+
+          <div style={demoAccountPanelStyle}>
+            <div style={demoHeaderStyle}>Before you start</div>
+
+            <div style={demoRowStyle} className="auth-demo-row">
+              <span style={{ fontWeight: '700' }}>Playback:</span>
+              <span style={{ color: '#F4A340' }}>
+                Spotify Premium required
+              </span>
+            </div>
+
+            <div style={demoRowStyle} className="auth-demo-row">
+              <span style={{ fontWeight: '700' }}>Admin Panel:</span>
+              <span style={{ color: '#9FB3CE' }}>
+                Only for approved Spotify IDs
+              </span>
+            </div>
           </div>
-          <div style={demoRowStyle}>
-            <span style={{fontWeight: '700'}}>Admin Panel:</span>
-            <span style={{color: '#9FB3CE'}}>Only for approved Spotify IDs</span>
-          </div>
-        </div>
 
       </div>
     </div>
   );
 }
 
-// Styling
 const containerStyle = {
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  height: '100vh',
-  width: '100vw',
+  minHeight: '100vh',
+  width: '100%',
   backgroundColor: '#0F1E36',
-  backgroundImage: 'radial-gradient(circle at top right, rgba(244, 163, 64, 0.18), transparent 60%)',
-};
-
-const cardStyle = {
-  width: '420px',
-  padding: '40px 32px',
-  borderRadius: '12px',
-  boxShadow: '0 16px 40px rgba(0,0,0,0.8)',
-  display: 'flex',
-  flexDirection: 'column',
-  textAlign: 'center',
+  backgroundImage:
+    'radial-gradient(circle at top right, rgba(244, 163, 64, 0.18), transparent 60%)',
 };
 
 const logoWrapperStyle = {
