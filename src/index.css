@@ -193,12 +193,6 @@ input[type="range"]:hover {
 }
 
 
-/* ============================================================
-   RESPONSIVE LAYOUT
-   Most styles in this project are inline, so these rules use
-   class hooks (and !important where an inline style must be
-   overridden). Desktop (> 1024px) is unchanged.
-   ============================================================ */
 
 /* Elements that only exist on small screens */
 .menu-btn,
@@ -270,7 +264,7 @@ input[type="range"]:hover {
   }
 }
 
-/* ---------- Tablet (<= 1024px) ---------- */
+/* --- Tablet (<= 1024px) --- */
 @media (max-width: 1024px) {
   .sidebar {
     width: 230px !important;
@@ -291,10 +285,10 @@ input[type="range"]:hover {
   }
 }
 
-/* ---------- Mobile / small tablet (<= 768px) ---------- */
+/* ---- Mobile / small tablet (<= 768px) --- */
 @media (max-width: 768px) {
   :root {
-    --player-h: calc(96px + env(safe-area-inset-bottom, 0px));
+    --player-h: calc(116px + env(safe-area-inset-bottom, 0px));
   }
 
   /* Sidebar becomes a slide-in drawer */
@@ -455,16 +449,17 @@ input[type="range"]:hover {
     gap: 10px !important;
   }
 
-  /* Player: info + transport on top, seek bar underneath, volume hidden */
+  /* Player: info + transport on top, seek bar middle, volume slider bottom */
   .player {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
       'info controls'
-      'progress progress';
+      'progress progress'
+      'volume volume';
     align-items: center;
     column-gap: 12px;
-    row-gap: 2px;
+    row-gap: 4px;
     height: var(--player-h) !important;
     padding: 8px 12px max(8px, env(safe-area-inset-bottom, 0px)) !important;
   }
@@ -514,7 +509,16 @@ input[type="range"]:hover {
   }
 
   .player-volume {
-    display: none !important;
+    display: flex !important;
+    grid-area: volume;
+    width: 100% !important;
+    min-width: 0 !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+  }
+
+  .player-volume input[type='range'] {
+    width: 100% !important;
   }
 
   /* Admin */
@@ -533,7 +537,7 @@ input[type="range"]:hover {
   }
 }
 
-/* ---------- Home quick grid on small screens (<= 640px) ---------- */
+/* ---- Home quick grid on small screens (<= 640px) -----*/
 @media (max-width: 640px) {
   .quick-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -563,7 +567,7 @@ input[type="range"]:hover {
   }
 }
 
-/* ---------- Admin table on narrow screens (<= 600px) ---------- */
+/* ----Admin table on narrow screens (<= 600px) ----- */
 @media (max-width: 600px) {
   .admin-table {
     table-layout: fixed;
@@ -593,7 +597,7 @@ input[type="range"]:hover {
   }
 }
 
-/* ---------- Phones (<= 480px) ---------- */
+/* ---- Phones (<= 480px) ---- */
 @media (max-width: 480px) {
   .profile-name,
   .profile-chevron {
@@ -677,7 +681,7 @@ input[type="range"]:hover {
   }
 }
 
-/* ---------- Very narrow phones (<= 359px) ---------- */
+/* ----- Very narrow phones (<= 359px) ----- */
 @media (max-width: 359px) {
   .quick-grid {
     grid-template-columns: 1fr !important;
@@ -716,7 +720,7 @@ input[type="range"]:hover {
   }
 }
 
-/* ---------- Short landscape phones ---------- */
+/* ----Short landscape phones ---- */
 @media (max-height: 500px) and (max-width: 960px) {
   .sidebar {
     position: fixed !important;
