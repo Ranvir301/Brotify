@@ -21,7 +21,7 @@ export default function SongCard({ song, contextQueue }) {
 
   return (
     <div
-      className="transition-all"
+      className="transition-all song-card"
       style={cardStyle(isCurrent)}
       onClick={() => playSong(song, contextQueue)}
     >
