@@ -40,7 +40,7 @@ export default function Callback() {
   }, [searchParams, completeLogin, navigate]);
 
   return (
-    <div style={containerStyle}>
+    <div className="callback-container" style={containerStyle}>
       {errorMessage ? (
         <div style={{ textAlign: 'center', maxWidth: '420px' }}>
           <div style={errorBannerStyle}>{errorMessage}</div>
