@@ -28,7 +28,7 @@ export default function PlaylistPage() {
 
   if (!playlist) {
     return (
-      <div style={containerStyle}>
+      <div style={containerStyle} className="page-container">
         <div style={emptyTextStyle}>
           This playlist does not exist.
           <div style={{ marginTop: '12px' }}>
@@ -62,8 +62,8 @@ export default function PlaylistPage() {
   };
 
   return (
-    <div style={containerStyle} className="animate-fade-in">
-      <div style={heroHeaderStyle}>
+    <div style={containerStyle} className="animate-fade-in page-container">
+      <div className="hero-header" style={heroHeaderStyle}>
         <div style={heroCoverStyle}>
           {songs.length >= 4 ? (
             <div style={mosaicStyle}>
@@ -78,7 +78,7 @@ export default function PlaylistPage() {
           )}
         </div>
 
-        <div style={heroMetaStyle}>
+        <div className="hero-meta" style={heroMetaStyle}>
           <div style={typeLabelStyle}>Playlist</div>
           <h1 style={metaTitleStyle}>{playlist.name}</h1>
           {playlist.description && <div style={descStyle}>{playlist.description}</div>}
@@ -96,7 +96,7 @@ export default function PlaylistPage() {
         </div>
       </div>
 
-      <div style={actionsRowStyle}>
+      <div className="playlist-actions" style={actionsRowStyle}>
         <button
           style={bigPlayBtnStyle(songs.length > 0)}
           onClick={handlePlayAll}
@@ -121,11 +121,11 @@ export default function PlaylistPage() {
 
       {songs.length > 0 ? (
         <div style={resultsTableStyle}>
-          <div style={tableHeaderRowStyle}>
-            <div style={colNumStyle}>#</div>
+          <div className="track-head" style={tableHeaderRowStyle}>
+            <div className="col-num" style={colNumStyle}>#</div>
             <div style={colTitleStyle}>Title</div>
-            <div style={colActionsStyle}></div>
-            <div style={colTimeStyle}>Duration</div>
+            <div className="col-actions" style={colActionsStyle}></div>
+            <div className="col-time" style={colTimeStyle}>Duration</div>
           </div>
 
           {songs.map((song, idx) => {
@@ -134,11 +134,11 @@ export default function PlaylistPage() {
             return (
               <div
                 key={song.id}
-                className="transition-all"
+                className="transition-all track-row"
                 style={trackRowStyle(isCurrent)}
                 onClick={() => playSong(song, songs)}
               >
-                <div style={colNumStyle}>{idx + 1}</div>
+                <div className="col-num" style={colNumStyle}>{idx + 1}</div>
 
                 <div style={colTitleStyle}>
                   <img src={song.coverUrl} alt={song.title} style={trackCoverStyle} />
@@ -148,7 +148,7 @@ export default function PlaylistPage() {
                   </div>
                 </div>
 
-                <div style={colActionsStyle} onClick={(e) => e.stopPropagation()}>
+                <div className="col-actions" style={colActionsStyle} onClick={(e) => e.stopPropagation()}>
                   <button style={actionBtnStyle} onClick={() => toggleLikeSong(song)} title={liked ? 'Unlike' : 'Like'}>
                     <img src={liked ? heartFilledIcon : heartOutlineIcon} alt="Like" width="16" height="16" />
                   </button>
@@ -162,7 +162,7 @@ export default function PlaylistPage() {
                   </button>
                 </div>
 
-                <div style={colTimeStyle}>{formatDuration(song.duration)}</div>
+                <div className="col-time" style={colTimeStyle}>{formatDuration(song.duration)}</div>
               </div>
             );
           })}
@@ -263,7 +263,7 @@ const typeLabelStyle = {
 };
 
 const metaTitleStyle = {
-  fontSize: '3rem',
+  fontSize: 'clamp(2rem, 8vw, 3rem)',
   fontWeight: '900',
   color: '#fff',
   letterSpacing: '-1px',
@@ -354,6 +354,7 @@ const colNumStyle = {
 
 const colTitleStyle = {
   flex: 2,
+  minWidth: 0,
   display: 'flex',
   alignItems: 'center',
   gap: '12px',
@@ -390,6 +391,7 @@ const trackArtistStyle = {
 
 const colActionsStyle = {
   width: '140px',
+  flexShrink: 0,
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
