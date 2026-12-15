@@ -101,7 +101,7 @@ export default function ArtistPage() {
   };
 
   return (
-    <div style={containerStyle} className="animate-fade-in">
+    <div style={containerStyle} className="animate-fade-in page-container">
       <button style={backBtnStyle} onClick={() => navigate(-1)}>← Back</button>
 
       {loading && <p style={statusTextStyle}>Loading artist...</p>}
@@ -109,14 +109,14 @@ export default function ArtistPage() {
 
       {artist && (
         <>
-          <div style={heroHeaderStyle}>
+          <div className="hero-header" style={heroHeaderStyle}>
             {artist.imageUrl ? (
               <img src={artist.imageUrl} alt={artist.name} style={heroImageStyle} />
             ) : (
               <div style={heroPlaceholderStyle}>{artist.name.charAt(0).toUpperCase()}</div>
             )}
 
-            <div style={heroMetaStyle}>
+            <div className="hero-meta" style={heroMetaStyle}>
               <span style={heroLabelStyle}>Artist</span>
               <h1 style={metaTitleStyle}>{artist.name}</h1>
               <div style={metaStatsStyle}>
@@ -125,7 +125,7 @@ export default function ArtistPage() {
             </div>
           </div>
 
-          <div style={tabsRowStyle}>
+          <div className="artist-tabs" style={tabsRowStyle}>
             <button className="transition-all" style={tabBtnStyle(tab === 'songs')} onClick={() => setTab('songs')}>
               Songs
             </button>
@@ -161,7 +161,7 @@ export default function ArtistPage() {
               )}
 
               {albums.length > 0 && (
-                <div style={albumsGridStyle}>
+                <div className="cards-grid" style={albumsGridStyle}>
                   {albums.map((album) => (
                     <AlbumCard key={album.id} album={album} />
                   ))}
@@ -238,6 +238,7 @@ const heroPlaceholderStyle = {
 };
 
 const heroMetaStyle = {
+  minWidth: 0,
   display: 'flex',
   flexDirection: 'column',
   gap: '8px',
@@ -252,7 +253,7 @@ const heroLabelStyle = {
 };
 
 const metaTitleStyle = {
-  fontSize: '3rem',
+  fontSize: 'clamp(2rem, 8vw, 3rem)',
   fontWeight: '900',
   color: '#fff',
   letterSpacing: '-1px',
