@@ -52,15 +52,15 @@ export default function AdminPanel() {
   };
 
   return (
-    <div style={containerStyle} className="animate-fade-in">
+    <div style={containerStyle} className="animate-fade-in page-container">
       <div style={headerSectionStyle}>
         <h1 style={titleStyle}>Admin Console</h1>
         <p style={subtitleStyle}>Pick Spotify tracks and choose which ones Brotify recommends.</p>
       </div>
 
-      <div style={contentGridStyle}>
+      <div className="admin-grid" style={contentGridStyle}>
 
-        <div style={formSectionStyle}>
+        <div className="admin-form-section" style={formSectionStyle}>
           <div style={formHeaderStyle}>
             <h2 style={sectionTitleStyle}>Add Track from Spotify</h2>
           </div>
@@ -108,7 +108,7 @@ export default function AdminPanel() {
                   <div key={track.id} style={resultRowStyle}>
                     <div style={resultInfoStyle}>
                       <img src={track.coverUrl} alt={track.title} style={trackThumbStyle} />
-                      <div style={trackTextWrapperStyle}>
+                      <div className="admin-track-text" style={trackTextWrapperStyle}>
                         <div style={resultTextStyle(trackNameStyle)}>{track.title}</div>
                         <div style={resultTextStyle(trackArtistStyle)}>{track.artist}</div>
                       </div>
@@ -128,14 +128,14 @@ export default function AdminPanel() {
           )}
         </div>
 
-        <div style={listSectionStyle}>
+        <div className="admin-list-section" style={listSectionStyle}>
           <h2 style={sectionTitleStyle}>Catalog Library ({songs.length} songs)</h2>
 
           {songs.length === 0 ? (
             <p style={emptyTextStyle}>No songs yet. Search Spotify and add some tracks.</p>
           ) : (
             <div style={tableWrapperStyle}>
-              <table style={tableStyle}>
+              <table className="admin-table" style={tableStyle}>
                 <thead>
                   <tr style={tableHeadStyle}>
                     <th style={thStyle}>Track</th>
@@ -149,9 +149,9 @@ export default function AdminPanel() {
                       <td style={tdStyle}>
                         <div style={trackCellInfoStyle}>
                           <img src={song.coverUrl} alt={song.title} style={trackThumbStyle} />
-                          <div style={trackTextWrapperStyle}>
-                            <div style={trackNameStyle}>{song.title}</div>
-                            <div style={trackArtistStyle}>{song.artist}</div>
+                          <div className="admin-track-text" style={trackTextWrapperStyle}>
+                            <div className="admin-track-name" style={trackNameStyle}>{song.title}</div>
+                            <div className="admin-track-artist" style={trackArtistStyle}>{song.artist}</div>
                           </div>
                         </div>
                       </td>
@@ -203,7 +203,7 @@ const headerSectionStyle = {
 };
 
 const titleStyle = {
-  fontSize: '2rem',
+  fontSize: 'clamp(1.5rem, 5vw, 2rem)',
   fontWeight: '800',
   letterSpacing: '-0.5px',
 };
@@ -215,7 +215,7 @@ const subtitleStyle = {
 
 const contentGridStyle = {
   display: 'grid',
-  gridTemplateColumns: '380px 1fr',
+  gridTemplateColumns: 'minmax(0, 380px) minmax(0, 1fr)',
   gap: '32px',
   alignItems: 'start',
 };
